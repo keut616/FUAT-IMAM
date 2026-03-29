@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard ຕິດຕາມການນຳໃຊ້ທັກສະ</title>
+    
+    <!-- 1. ນຳເຂົ້າ Tailwind CSS ສຳລັບການຕົບແຕ່ງ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. ນຳເຂົ້າ React ແລະ ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- 3. ນຳເຂົ້າ Babel ເພື່ອແປງໂຄດ JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 4. ນຳເຂົ້າ Font ພາສາລາວ -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans Lao', sans-serif; background-color: #f8fafc; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- ຈຸດທີ່ຈະໃຫ້ React ມາສະແດງຜົນ -->
+    <div id="root"></div>
+
+    <!-- ໂຄດ React ຂອງທ່ານຕ້ອງຢູ່ໃນ script type="text/babel" -->
+    <script type="text/babel">
+        // ປ່ຽນການ Import ມາເປັນການດຶງຈາກ React Global Object
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        const embeddedCSVData = `start,end,ແບບຟອມຕິດຕາມຫຼັງການຝຶກອົບຮົມ,"ຂໍຂອບໃຈທຸກທ່ານສໍາລັບການເຂົ້າຮ່ວມ ການຝຶກອົບຮົມ ທີ່ຜ່ານມາ ເຊິ່ງອໍານວຍຄວາມສະດວກໂດຍ ໂຄງການສ້າງຄວາມເຂັ້ມແຂງ ວຽກງານສຸຂະພາບແມ່ ແລະ ເດັກ ແລະ ໂພຊະນາການ ປະຈຳລາວ (LMCHN)",ກະລຸນາໃຫ້ຂໍ້ມູນຕໍ່ໄປນີ້.,201. ຊື່ ແລະ ນາມສະກຸນຂອງທ່ານ,202. ກະລຸນາເລືອກວັນທີ ທີ່ທ່ານກໍາລັງເຮັດການປະເມີນນີ້.,203. ກະລຸນາເລືອກແຂວງຂອງສະຖານທີ່ເຮັດວຽກຂອງທ່ານ.,204. ກະລຸນາເລືອກເມືອງຂອງສະຖານທີ່ເຮັດວຽກຂອງທ່ານ.,205. ກະລຸນາເລືອກວ່າ ບ່ອນເຮັດວຽກຂອງທ່ານແມ່ນ ພະແນກສາທາລະນະສຸກແຂວງ ຫຼື ຫ້ອງການສາທາລະນະສຸກເມືອງ.,206. ກະລຸນາບອກພວກເຮົາວ່າ ທ່ານເປັນເພດຍິງ ຫຼື ຊາຍ.,207. ການຝຶກອົບຮົມລ່າສຸດທີ່ທ່ານເຂົ້າຮ່ວມຈາກອົງການ JSI,Q207. ຖ້າ ອື່ນໆແມ່ນຫຍັງ,1. ທ່ານໄດ້ໄຊ້ ທັກສະ ຫຼື ຄວາມຮູ້ທີ່ໄດ້ຮຽນຈາກການຝຶກອົບຮົມ ເຂົ້າໃນວຽກ ແລະ ຫ້ອງການຂອງທ່ານບໍ?,2. ທ່ານສາມາດໃຫ້ຕົວຢ່າງທີ່ທ່ານນຳໃຊ້ທັກສະ ຫຼື ຄວາມຮູ້ເຫຼົ່ານັ້ນເຂົ້າໃນວຽກຂອງທ່ານ?,3. ທ່ານຄິດວ່າ ເປັນຫຍັງທ່ານຈຶ່ງບໍ່ສາມາດນໍາໃຊ້ທັກສະ ຫຼື ຄວາມຮູ້ເຫຼົ່ານັ້ນ ເຂົ້າໃນວຽກງານ ຫຼື ຢູ່ໃນອົງກອນຂອງທ່ານ?,4. ທ່ານຕ້ອງການ ການສະໜັບສະໜູນອັນໃດ ເພື່ອນຳໃຊ້ທັກສະ ຫຼື ຄວາມຮູ້ເຫຼົ່ານັ້ນເຂົ້າໃນວຽກງານຂອງທ່ານ?,"ຂໍຂອບໃຈ",_id,_uuid,_submission_time,_validation_status,_notes,_status,_submitted_by,__version__,_tags,meta/rootUuid,_index
+2026-03-04,2026-03-04,,,,ລີດສະໄໝ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ໂຮງໝໍເມືອງ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ໄດ້ຄວາມຮູ້ໃໝ່ໆຫຼາຍຢ່າງ,,ຢາກໃຫ້ອົບຮົມເລື້ອຍໆ ແລກປ່ຽນປະສົບການກັນ,,101,uuid1,2026-03-04,,,submitted_via_web,,v1,,uuid1,1
+2026-03-04,2026-03-04,,,,ບຸນມີ ສີລະວົງ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ມີເດັກນ້ອຍເຂົ້າມາກວດຂຶ້ນຕິດຊິງສັ່ງນ້ຳໜັກແທກລວງສູງແລະປະເມີນວ່າເປັນ MAM ແລະ SAM,,ປັນໃຈຕ່າງໆທີ່ມີແຮງປັນດ້ານໃຈໃຫ້ເຮົາດຸໝັ່ນຂະຫຍັນກວ່າເກົ່າ,,102,uuid2,2026-03-04,,,submitted_via_web,,v1,,uuid2,2
+2026-03-04,2026-03-04,,,,ນ. ລຳພອນ ຄົດທະວົງສາ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ທັກສະການຕ້ອນຮັບແມ່ມານ 9 ຂັ້ນຕອນການປະເມີນເດັກ ໃຫ້ສຸຂະສຶກສາແມ່ມານໂດຍນຳໃຊ້ປຶ້ມຫົວສີບົວ,,ເຝິກອົບຮົມຄືນເພື່ອຄວາມຮູ້ອັນໃໝ່,,103,uuid3,2026-03-04,,,submitted_via_web,,v1,,uuid3,3
+2026-03-04,2026-03-04,,,,ມະນີວົງ ມາດມະນີ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,"ບໍລິການກວດເດັກລຸ່ມ 5 ປີ ຕິດນ້ຳໜັກ, ແທກລວງສູງ, ແທກຮອບແຂນ ແລ້ວມາສົມທຽບ ລວງສູງທຽບອາຍຸ",,ຢາກໃຫ້ສະໜອງອຸປະກອນແລະອາຫານໃຫ້ຕໍ່ເນື່ອງ,,104,uuid4,2026-03-04,,,submitted_via_web,,v1,,uuid4,4
+2026-03-04,2026-03-04,,,,ບຸນເພັງ ສຸວັນລາສີ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ຫ້ອງການສາທາລະນະສຸກເມືອງ,ເພດຊາຍ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,"ໄດ້ຊຸກຍູ້ໃຫ້ພະນັກງານແພດຂັ້ນເມືອງແລະສຸກສາລາເອົາໃຈໃສ່ໃນການກວດຫາ, ຕິດຕາມ, ຄຸ້ມຄອງຄົນເຈັບຢ່າງເປັນລະບົບ",,"ໃຫ້ມີການຝຶກອົບຮົມໂດຍການນໍາໃຊ້ທັກສະໃໝ່ໆໃຫ້ຂັ້ນເມືອງ-ສຸກສາລາຢ່າງຕໍ່ເນື່ອງ, ຕອບສະໜອງງົບປະມານແລະອຸປະກອນ IT",,105,uuid5,2026-03-04,,,submitted_via_web,,v1,,uuid5,5
+2026-03-04,2026-03-04,,,,ສຸດສາຄອນ ສຸດທິວົງນໍລາດ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ທັກທາຍສະບາຍດີ ແລະ ການສື່ສານ,,ຢາກໃຫ້ໂຄງການມາຝຶກໃຫ້ເລື້ອຍໆ,,106,uuid6,2026-03-04,,,submitted_via_web,,v1,,uuid6,6
+2026-03-04,2026-03-04,,,,ນ.ດາລູ ພະທິທັກ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ໄດ້ກວດກັ່ນກອງພັດທະນາການເດັກຂາດສານອາຫານ,,ຊິງຊັ່ງນ້ຳໜັກເດັກ ແລະ ຂອງຜູ້ໃຫຍ່,,107,uuid7,2026-03-04,,,submitted_via_web,,v1,,uuid7,7
+2026-03-04,2026-03-04,,,,ພອນສະຫວັນ ມະນີສວນ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ໂຮງໝໍເມືອງ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,"ໄດ້ທັກທາຍສະບາຍດີຕໍ່ຜູ້ປົກຄອງຄົນເຈັບ ຖາມປະຫວັດພະຍາດປະຈຸບັນ, ຜ່ານມາ ແລະ ການລ້ຽງດູ",,"ຝຶກອົບຮົມພະນັກງານເຮົາຕື່ມອີກ ເພື່ອສ້າງຄວາມເຂັ້ມແຂງ",,108,uuid8,2026-03-04,,,submitted_via_web,,v1,,uuid8,8
+2026-03-04,2026-03-04,,,,ນາງ ພັ້ນ ພົມມະໄຊ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ຮູ້ຈັກປະເມີນການຂາດສານອາຫານກະທັນຫັນ,,ຕ້ອງການຊິງຊັ່ງເດັກແລະເຄື່ອງວັດແທກລວງຍາວ,,109,uuid9,2026-03-04,,,submitted_via_web,,v1,,uuid9,9
+2026-03-04,2026-03-04,,,,ນ.ພາສຸກສັນ ພົມມະວົງ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ຫ້ອງການສາທາລະນະສຸກເມືອງ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,"ສາມາດແທກຮອບແຂນໄດ້, ປະເມີນພາວະໂພຊະນາການ",,"ສະໜັບສະໜູນທາງດ້ານ ທັກສະການໂຄສະນາ, ທັກສະການສື່ສານ",,110,uuid10,2026-03-04,,,submitted_via_web,,v1,,uuid10,10
+2026-03-04,2026-03-04,,,,ສຳເລັດ ພົມມະຈັກ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຊາຍ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ໄດ້ເຂົ້າຮ່ວມການກວດເດັກຂາດສານອາຫານ,,ປົດສະເຕີ້ ກະດານຂ່າວສານ ຊິງຊັ່ງນ້ຳໜັກເດັກ,,111,uuid11,2026-03-04,,,submitted_via_web,,v1,,uuid11,11
+2026-03-04,2026-03-04,,,,ນາງ ມະໄລກີ,2026-03-04,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ສາມາດເຮັດໄດ້ກ່ຽວກັບການວັດແທກນໍ້າຫນັກກັບລວງສູງໃຫ້ເດັກ,,ຕ້ອງການ ຊິງຊັງນໍ້າຫນັກເດັກ,,112,uuid12,2026-03-04,,,submitted_via_web,,v1,,uuid12,12
+2026-03-05,2026-03-05,,,,ບັງອອນ ເທບວົງສາ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ສາມາດກວດການຂາດສານອາຫານແບບ MAM ແລະ SAM ໄດ້,,ຕ້ອງການເຄື່ອງແທກນໍ້າຫນັກ,,113,uuid13,2026-03-05,,,submitted_via_web,,v1,,uuid13,13
+2026-03-05,2026-03-05,,,,ນາງ ຈາລິຍາ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,"ຂຶ້ນແຜນ, ສ້າງແຜນ",,ຕ້ອງການງົບປະມານ,,114,uuid14,2026-03-05,,,submitted_via_web,,v1,,uuid14,14
+2026-03-05,2026-03-05,,,,ນາງ ໂອວັນ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ໄດ້ນຳໃຊ້ເຂົ້າໃນວຽກງານຕົວຈິງ,,ມີຄວາມສຳຄັນຫຼາຍ,,115,uuid15,2026-03-05,,,submitted_via_web,,v1,,uuid15,15
+2026-03-05,2026-03-05,,,,ຜາສຸກ ບານສຸວັນ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ສາມາດປະເມີນການຂາດສານອາຫານໃນເດັກໄດ້,,ຢາກໃຫ້ໂຄງການອັບເດດບົດຮຽນໃໝ່ເລື້ອຍໆ,,116,uuid16,2026-03-05,,,submitted_via_web,,v1,,uuid16,16
+2026-03-05,2026-03-05,,,,ມິມະໄລ ໄຊຍະໂມນີ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ຫ້ອງການສາທາລະນະສຸກເມືອງ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ການຮັບຕ້ອນຄົນເຈັບ ການຊັກປະຫວັດ ແລະ ການປະເມີນ,,ອຸປະກອນການເຮັດວຽກເພີ່ມເຕີມ,,117,uuid17,2026-03-05,,,submitted_via_web,,v1,,uuid17,17
+2026-03-05,2026-03-05,,,,ນາງ ສັນຕິສຸກ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ໃຫ້ສຸຂະສຶກສາວຽກໂພຊະນາການ,,ຢາກໃຫ້ສະໜອງອາຫານເສີມໃຫ້ຕໍ່ເນື່ອງ,,118,uuid18,2026-03-05,,,submitted_via_web,,v1,,uuid18,18
+2026-03-05,2026-03-05,,,,ນາງ ວິໄລພອນ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ທັກທາຍສະບາຍດີຄົນເຈັບ ຖາມປະຫວັດ ແລະ ວັດແທກຮອບແຂນ,,ອົບຮົມຄືນໃໝ່ເລື້ອຍໆ,,119,uuid19,2026-03-05,,,submitted_via_web,,v1,,uuid19,19
+2026-03-05,2026-03-05,,,,ເພັດສະໝອນ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ສາມາດປະເມີນເດັກຂາດສານອາຫານໄດ້,,ຕ້ອງການພາຫະນະລົງຕິດຕາມ,,120,uuid20,2026-03-05,,,submitted_via_web,,v1,,uuid20,20
+2026-03-05,2026-03-05,,,,ນາງ ຄອນສະຫວັນ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ມີການນຳໃຊ້ທັກສະໃນ OPD,,ຕ້ອງການອຸປະກອນເສີມ,,121,uuid21,2026-03-05,,,submitted_via_web,,v1,,uuid21,21
+2026-03-05,2026-03-05,,,,ນາງ ມິນນາເພັດ,2026-03-05,ສະຫວັນນະເຂດ,ຈຳພອນ,ສຸກສາລາ,ເພດຍິງ,ອື່ນໆ,IMAM OPD,ໄດ້ໃຊ້,ເຂົ້າໃຈຄວາມໝາຍຂອງ MAM ແລະ SAM,,ງົບປະມານສະໜັບສະໜູນ,,122,uuid22,2026-03-05,,,submitted_via_web,,v1,,uuid22,22`;
+
+        function App() {
+            const [rawData, setRawData] = useState([]);
+            const [filters, setFilters] = useState({ province: [], district: [] });
+            const [isLoading, setIsLoading] = useState(false);
+            const [fileName, setFileName] = useState("ຍັງບໍ່ມີໄຟລ໌...");
+
+            useEffect(() => {
+                const loadScripts = async () => {
+                    const loadScript = (src) => new Promise((resolve) => {
+                        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+                        const script = document.createElement('script');
+                        script.src = src;
+                        script.onload = resolve;
+                        document.body.appendChild(script);
+                    });
+
+                    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js");
+                    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+
+                    if (embeddedCSVData && embeddedCSVData.trim() !== '') {
+                        setIsLoading(true);
+                        setTimeout(() => {
+                            if (window.Papa) {
+                                window.Papa.parse(embeddedCSVData, {
+                                    header: true,
+                                    skipEmptyLines: true,
+                                    complete: (results) => {
+                                        processData(results.data);
+                                        setFileName("ໂຫຼດຂໍ້ມູນອັດຕະໂນມັດສຳເລັດແລ້ວ");
+                                        setIsLoading(false);
+                                    },
+                                    error: (err) => {
+                                        console.error("Error parsing embedded CSV:", err);
+                                        setIsLoading(false);
+                                    }
+                                });
+                            }
+                        }, 500);
+                    }
+                };
+                loadScripts();
+            }, []);
+
+            const processData = (data) => {
+                if (!data || data.length === 0) return;
+                const keys = Object.keys(data[0]);
+                const idKey = keys.find(k => k === "_id" || k === "_uuid" || k.toLowerCase().includes("id")) || keys[0];
+                const provKey = keys.find(k => k.includes("203.") || k.includes("ແແຂວງ"));
+                const distKey = keys.find(k => k.includes("204.") || k.includes("ເມືອງ"));
+                const genderKey = keys.find(k => k.includes("206.") || k.includes("ເພດ"));
+                const q1Key = keys.find(k => k.includes("1. ທ່ານໄດ້") || k.match(/(?:^|\s)1\./) || k.includes("ໄດ້ໃຊ້") || k.includes("ນຳໃຊ້"));
+                const q2Key = keys.find(k => k.includes("2. ທ່ານສາມາດ") || k.match(/(?:^|\s)2\./) || k.includes("ຕົວຢ່າງ") || k.includes("ອະທິບາຍ"));
+                const q3Key = keys.find(k => k.includes("3. ທ່ານຄິດວ່າ") || k.match(/(?:^|\s)3\./) || k.includes("ອຸປະສັກ"));
+                const q4Key = keys.find(k => k.includes("4. ທ່ານຕ້ອງການ ການສະໜັບສະໜູນອັນໃດ") || k.includes("ສະໜັບສະໜູນອັນໃດ") || k.match(/(?:^|\s)4\./));
+
+                const processed = data.map((row, index) => ({
+                    _id: row[idKey] ? String(row[idKey]).trim() : `REC-${index + 1}`,
+                    province: row[provKey] ? String(row[provKey]).trim() : "ບໍ່ລະບຸ",
+                    district: row[distKey] ? String(row[distKey]).trim() : "ບໍ່ລະບຸ",
+                    gender: row[genderKey] ? String(row[genderKey]).trim() : "ບໍ່ລະບຸ",
+                    used: row[q1Key] ? String(row[q1Key]).trim() : "",
+                    q2_raw: row[q2Key] ? String(row[q2Key]).trim().replace(/ປີນຜົວ/g, 'ປິ່ນປົວ').replace(/ປີນປົວ/g, 'ປິ່ນປົວ') : "",
+                    q3_raw: row[q3Key] ? String(row[q3Key]).trim().replace(/ປີນຜົວ/g, 'ປິ່ນປົວ').replace(/ປີນປົວ/g, 'ປິ່ນປົວ') : "",
+                    q4_raw: row[q4Key] ? String(row[q4Key]).trim().replace(/ປີນຜົວ/g, 'ປິ່ນປົວ').replace(/ປີນປົວ/g, 'ປິ່ນປົວ') : ""
+                })).filter(r => r.province !== "ບໍ່ລະບຸ" || r.district !== "ບໍ່ລະບຸ");
+
+                setRawData(processed);
+                setFilters({ province: [], district: [] });
+            };
+
+            const handleFileUpload = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                setFileName(file.name);
+                setIsLoading(true);
+                const fileExtension = file.name.split('.').pop().toLowerCase();
+                setTimeout(() => {
+                    if (fileExtension === 'csv') {
+                        window.Papa.parse(file, {
+                            header: true, skipEmptyLines: true,
+                            complete: function (results) {
+                                processData(results.data);
+                                setIsLoading(false);
+                            }
+                        });
+                    } else if (fileExtension === 'xlsx' || fileExtension === 'xls') {
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            const data = e.target.result;
+                            const workbook = window.XLSX.read(data, { type: 'binary' });
+                            const json = window.XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
+                            processData(json);
+                            setIsLoading(false);
+                        };
+                        reader.readAsBinaryString(file);
+                    }
+                }, 100);
+            };
+
+            const allProvinces = useMemo(() => [...new Set(rawData.map(r => r.province))].filter(p => p !== "ບໍ່ລະບຸ").sort(), [rawData]);
+            const allDistricts = useMemo(() => [...new Set(rawData.map(r => r.district))].filter(d => d !== "ບໍ່ລະບຸ").sort(), [rawData]);
+
+            const availableProvinces = useMemo(() => {
+                if (filters.district.length === 0) return allProvinces;
+                return [...new Set(rawData.filter(r => filters.district.includes(r.district)).map(r => r.province))];
+            }, [rawData, filters.district, allProvinces]);
+
+            const availableDistricts = useMemo(() => {
+                if (filters.province.length === 0) return allDistricts;
+                return [...new Set(rawData.filter(r => filters.province.includes(r.province)).map(r => r.district))];
+            }, [rawData, filters.province, allDistricts]);
+
+            const filteredData = useMemo(() => {
+                return rawData.filter(row => {
+                    if (filters.province.length > 0 && !filters.province.includes(row.province)) return false;
+                    if (filters.district.length > 0 && !filters.district.includes(row.district)) return false;
+                    return true;
+                });
+            }, [rawData, filters]);
+
+            const kpis = useMemo(() => {
+                let maleCount = 0, femaleCount = 0, usedCount = 0;
+                filteredData.forEach(r => {
+                    if (r.gender.includes('ຊາຍ')) maleCount++;
+                    if (r.gender.includes('ຍິງ')) femaleCount++;
+                    if (r.used && r.used.match(/ໄດ້|yes|1|true/i) && !r.used.match(/ບໍ່|ນຳໃຊ້ບໍ່|not/i)) usedCount++;
+                });
+                const totalGen = maleCount + femaleCount || 1;
+                const tRec = filteredData.length || 1;
+                return {
+                    total: filteredData.length,
+                    malePct: Math.round((maleCount / totalGen) * 100) || 0,
+                    femalePct: Math.round((femaleCount / totalGen) * 100) || 0,
+                    usedPct: Math.round((usedCount / tRec) * 100) || 0,
+                    usedCount: usedCount
+                };
+            }, [filteredData]);
+
+            const hasData = rawData.length > 0;
+
+            // --- ການສ້າງ UI ຂອງ React Component ---
+            return (
+                <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow p-6">
+                    {isLoading && (
+                        <div className="p-4 mb-4 text-blue-800 bg-blue-100 rounded-lg">
+                            ພວມປະມວນຜົນຂໍ້ມູນ...
+                        </div>
+                    )}
+                    
+                    <div className="mb-6">
+                        <h1 className="text-2xl font-bold text-slate-800">📊 DASHBOARD ຕິດຕາມການນຳໃຊ້ທັກສະ</h1>
+                        <p className="text-slate-500">ຜົນການຕິດຕາມຫຼັງການຝຶກອົບຮົມ IMAM OPD (LMCHN)</p>
+                    </div>
+
+                    <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <input type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} className="mb-2 block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100" />
+                        <div className="text-sm text-slate-600">ແຫຼ່ງຂໍ້ມູນ: {fileName}</div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <MultiSelectDropdown label="ແຂວງ" placeholder="ເລືອກແຂວງ..." options={availableProvinces} selected={filters.province} onChange={(val) => setFilters(f => ({ ...f, province: val }))} disabled={!hasData} />
+                        <MultiSelectDropdown label="ເມືອງ" placeholder="ເລືອກເມືອງ..." options={availableDistricts} selected={filters.district} onChange={(val) => setFilters(f => ({ ...f, district: val }))} disabled={!hasData} />
+                    </div>
+
+                    <div className="mb-6 flex flex-wrap gap-4 md:gap-6 bg-slate-50 border border-slate-200 p-5 rounded-xl shadow-sm">
+                        <div className="flex-1 min-w-[120px]">
+                            <p className="text-sm text-slate-500 font-medium mb-1">🎯 ຈໍານວນເປົ້າໝາຍ</p>
+                            <p className="text-3xl font-bold text-indigo-600">27 <span className="text-base font-normal text-slate-500">ຄົນ</span></p>
+                        </div>
+                        <div className="flex-1 min-w-[140px] border-l border-slate-200 pl-4 md:pl-6">
+                            <p className="text-sm text-slate-500 font-medium mb-1">📝 ຜູ້ທີ່ຕອບແບບສອບຖາມ</p>
+                            <p className="text-3xl font-bold text-teal-600">{kpis.total} <span className="text-base font-normal text-slate-500">ຄົນ</span></p>
+                        </div>
+                        <div className="flex-1 min-w-[120px] border-l border-slate-200 pl-4 md:pl-6">
+                            <p className="text-sm text-slate-500 font-medium mb-1">✅ ນຳໃຊ້ທັກສະ</p>
+                            <p className="text-3xl font-bold text-emerald-600">{kpis.usedCount} <span className="text-base font-normal text-slate-500">ຄົນ</span></p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-6 md:space-y-8">
+                        <div className="bg-teal-50/50 border border-teal-100 p-5 md:p-7 rounded-2xl shadow-sm">
+                            <h3 className="text-teal-800 font-bold text-lg mb-1">💡 1. ຕົວຢ່າງການນຳໃຊ້ທັກສະ ແບ່ງຕາມກຸ່ມ:</h3>
+                            <p className="text-teal-600/80 text-sm mb-6">ຂໍ້ມູນຈາກຜູ້ເຂົ້າຮ່ວມທີ່ໄດ້ນຳໃຊ້ທັກສະເຂົ້າໃນວຽກງານຕົວຈິງ</p>
+                            <GroupedQ2 data={filteredData} />
+                        </div>
+
+                        <div className="bg-orange-50/50 border border-orange-100 p-5 md:p-7 rounded-2xl shadow-sm">
+                            <h3 className="text-orange-800 font-bold text-lg mb-1">⚠️ 2. ອຸປະສັກທີ່ພົບເຫັນ</h3>
+                            <p className="text-orange-600/80 text-sm mb-5">ສິ່ງທ້າທາຍທີ່ເຮັດໃຫ້ບໍ່ສາມາດນຳໃຊ້ທັກສະໄດ້</p>
+                            <Q3List data={filteredData} />
+                        </div>
+
+                        <div className="bg-blue-50/50 border border-blue-100 p-5 md:p-7 rounded-2xl shadow-sm">
+                            <h3 className="text-blue-800 font-bold text-lg mb-1">🚀 3. ຄວາມຕ້ອງການການສະໜັບສະໜູນ (ແຍກຕາມກຸ່ມ)</h3>
+                            <p className="text-blue-600/80 text-sm mb-6">ສິ່ງທີ່ຜູ້ເຂົ້າຮ່ວມຕ້ອງການເພື່ອປັບປຸງການເຮັດວຽກ</p>
+                            <GroupedQ4 data={filteredData} />
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- ສ່ວນປະກອບຍ່ອຍ (Components) ---
+        const MultiSelectDropdown = ({ label, placeholder, options, selected, onChange, disabled }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const dropdownRef = useRef(null);
+
+            useEffect(() => {
+                const handleClickOutside = (event) => {
+                    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                        setIsOpen(false);
+                    }
+                };
+                document.addEventListener("mousedown", handleClickOutside);
+                return () => document.removeEventListener("mousedown", handleClickOutside);
+            }, []);
+
+            return (
+                <div className="relative" ref={dropdownRef}>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{label}</label>
+                    <button onClick={() => !disabled && setIsOpen(!isOpen)} className={`w-full text-left px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-teal-500'}`}>
+                        {selected.length > 0 ? selected.join(', ') : placeholder}
+                    </button>
+                    {isOpen && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg p-2 max-h-60 overflow-y-auto">
+                            {options.map(opt => (
+                                <div key={opt} className="flex items-center p-2 hover:bg-slate-50 cursor-pointer" onClick={() => {
+                                    if (selected.includes(opt)) onChange(selected.filter(i => i !== opt));
+                                    else onChange([...selected, opt]);
+                                }}>
+                                    <input type="checkbox" checked={selected.includes(opt)} readOnly className="mr-2" />
+                                    <span>{opt}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const GroupedQ2 = ({ data }) => {
+            const validRows = data.filter(r => r.q2_raw && r.q2_raw.trim().length > 2);
+            if (validRows.length === 0) return <div>ບໍ່ມີຂໍ້ມູນ</div>;
+
+            const groups = [
+                { 
+                    title: 'ກຸ່ມເຕັກນິກທາງການແພດ ການດູແລສຸຂະພາບແມ່ ແລະ ເດັກ', 
+                    icon: '🩺', 
+                    colors: { border: 'border-teal-200', text: 'text-teal-800', bg: 'bg-teal-100' },
+                    regex: /ແພດ|ດູແລ|ສຸຂະພາບ|ແມ່|ເດັກ|ກວດ|ທ້ອງ|ຊ່ອງຄອດ|anc|ຝາກ|ເກີດ|ຄອດ|ມົດລູກ|eenc|ຟື້ນ|ໃໝ່|ລູກ|ສາຍແຮ່|ອະນາໄມ|ເລືອດ|ຊິງ|ຊັ່ງ|ນ້ຳໜັກ|ແທກ|ລວງສູງ|ຮອບແຂນ|mam|sam|ໂພຊະນາການ|ປິ່ນປົວ|opd/i, 
+                    items: [] 
+                },
+                { 
+                    title: 'ການສ້າງຂີດຄວາມສາມາດ', 
+                    icon: '🎓', 
+                    colors: { border: 'border-blue-200', text: 'text-blue-800', bg: 'bg-blue-100' },
+                    regex: /ສ້າງ|ຄວາມສາມາດ|ສອນ|ຖ່າຍທອດ|ແນະນຳ|ຝຶກ|ອົບຮົມ|ບອກ|ສື່ສານ|ໂຄສະນາ|ສຸຂະສຶກສາ|ບົດຮຽນ|ທັກສະ|ຕ້ອນຮັບ|ຊັກປະຫວັດ|ຖາມປະຫວັດ|ທັກທາຍ/i, 
+                    items: [] 
+                },
+                { 
+                    title: 'ການຕິດຕາມຊຸກຍູ້', 
+                    icon: '📋', 
+                    colors: { border: 'border-purple-200', text: 'text-purple-800', bg: 'bg-purple-100' },
+                    regex: /ຕິດຕາມ|ຊຸກຍູ້|ລົງ|ສຸກສາລາ|ປະເມີນ|ວາງແຜນ|ສ້າງແຜນ|ຄຸ້ມຄອງ|ຂຶ້ນແຜນ/i, 
+                    items: [] 
+                },
+                { 
+                    title: 'ອື່ນໆ', 
+                    icon: '📝', 
+                    colors: { border: 'border-slate-200', text: 'text-slate-700', bg: 'bg-slate-200' },
+                    regex: /.*/, 
+                    items: [] 
+                }
+            ];
+
+            validRows.forEach(r => {
+                const text = r.q2_raw.toLowerCase();
+                let matched = false;
+                for (let i = 0; i < 3; i++) {
+                    if (groups[i].regex.test(text)) {
+                        groups[i].items.push(r);
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    groups[3].items.push(r);
+                }
+            });
+
+            return (
+                <div className="space-y-6 md:space-y-8">
+                    {groups.filter(g => g.items.length > 0).map((g, i) => (
+                        <div key={i} className="relative">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className={`flex items-center justify-center w-12 h-12 rounded-full shadow-sm ${g.colors.bg} ${g.colors.text}`}>
+                                    <span className="text-2xl">{g.icon}</span>
+                                </div>
+                                <div className="flex-1">
+                                    <h4 className={`font-bold text-base md:text-lg ${g.colors.text}`}>
+                                        {g.title}
+                                    </h4>
+                                    <div className="text-sm font-medium text-slate-500 mt-0.5">
+                                        {g.items.length} ຄຳຕອບ
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-4 md:pl-16 border-l-2 border-slate-200/60 ml-6 md:ml-0 md:border-none">
+                                {g.items.map((r, idx) => (
+                                    <div key={idx} className={`p-4 bg-white rounded-xl shadow-sm border ${g.colors.border} hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex items-start gap-3`}>
+                                        <div className={`mt-1 opacity-40 ${g.colors.text}`}>
+                                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                                        </div>
+                                        <p className="text-sm text-slate-700 leading-relaxed">
+                                            {r.q2_raw}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        const Q3List = ({ data }) => {
+            const validRows = data.filter(r => r.q3_raw && r.q3_raw.trim().length > 2);
+            if (validRows.length === 0) return <div>ບໍ່ພົບອຸປະສັກ</div>;
+            return (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                    {validRows.map((r, i) => (
+                        <div key={i} className="p-4 bg-white rounded-xl shadow-sm border border-orange-200 flex items-start gap-3 hover:shadow-md transition-all duration-300">
+                            <span className="text-orange-500 mt-0.5 text-lg">⚠️</span>
+                            <p className="text-sm text-slate-700 leading-relaxed">{r.q3_raw}</p>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        const GroupedQ4 = ({ data }) => {
+            const validRows = data.filter(r => r.q4_raw && r.q4_raw.trim().length > 2);
+            if (validRows.length === 0) return <div>ບໍ່ມີຂໍ້ມູນ</div>;
+
+            const groups = [
+                { 
+                    title: 'ການສ້າງຂີດຄວາມສາມາດ', 
+                    icon: '🎓', 
+                    colors: { border: 'border-blue-200', text: 'text-blue-800', bg: 'bg-blue-100' },
+                    regex: /ສ້າງ|ຄວາມສາມາດ|ອົບຮົມ|ຝຶກ|ຮຽນ|ສອນ|ແນະນຳ|ຄວາມຮູ້|ຍົກລະດັບ|ທັກສະ|ແລກປ່ຽນ|ບົດຮຽນ/i, 
+                    items: [] 
+                },
+                { 
+                    title: 'ສະໜັບສະໜູນງົບປະມານ', 
+                    icon: '💰', 
+                    colors: { border: 'border-teal-200', text: 'text-teal-800', bg: 'bg-teal-100' },
+                    regex: /ງົບ|ທຶນ|ເງິນ|ຄ່າໃຊ້ຈ່າຍ|ເບ້ຍລ້ຽງ|ອຸປະກອນ|ເຄື່ອງ|ຊິງ|ອາຫານ|ພາຫະນະ|ປົດສະເຕີ້/i, 
+                    items: [] 
+                },
+                { 
+                    title: 'ການຕິດຕາມຊຸກຍູ້ກັບທີ່', 
+                    icon: '📋', 
+                    colors: { border: 'border-purple-200', text: 'text-purple-800', bg: 'bg-purple-100' },
+                    regex: /ຕິດຕາມ|ຊຸກຍູ້|ລົງ|ກັບທີ່|ປະເມີນ|ຊ່ວຍເຫຼືອ/i, 
+                    items: [] 
+                },
+                { 
+                    title: 'ອື່ນໆ', 
+                    icon: '📝', 
+                    colors: { border: 'border-slate-200', text: 'text-slate-700', bg: 'bg-slate-200' },
+                    regex: /.*/, 
+                    items: [] 
+                }
+            ];
+
+            validRows.forEach(r => {
+                const text = r.q4_raw.toLowerCase();
+                let matched = false;
+                for (let i = 0; i < 3; i++) {
+                    if (groups[i].regex.test(text)) {
+                        groups[i].items.push(r);
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    groups[3].items.push(r);
+                }
+            });
+
+            return (
+                <div className="space-y-6 md:space-y-8">
+                    {groups.filter(g => g.items.length > 0).map((g, i) => (
+                        <div key={i} className="relative">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className={`flex items-center justify-center w-12 h-12 rounded-full shadow-sm ${g.colors.bg} ${g.colors.text}`}>
+                                    <span className="text-2xl">{g.icon}</span>
+                                </div>
+                                <div className="flex-1">
+                                    <h4 className={`font-bold text-base md:text-lg ${g.colors.text}`}>
+                                        {g.title}
+                                    </h4>
+                                    <div className="text-sm font-medium text-slate-500 mt-0.5">
+                                        {g.items.length} ຄຳຕອບ
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-4 md:pl-16 border-l-2 border-slate-200/60 ml-6 md:ml-0 md:border-none">
+                                {g.items.map((r, idx) => (
+                                    <div key={idx} className={`p-4 bg-white rounded-xl shadow-sm border ${g.colors.border} hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex items-start gap-3`}>
+                                        <div className={`mt-1 opacity-40 ${g.colors.text}`}>
+                                            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                                        </div>
+                                        <p className="text-sm text-slate-700 leading-relaxed">
+                                            {r.q4_raw}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        // 5. ຄຳສັ່ງທີ່ໃຫ້ React ແຕ້ມໜ້າຈໍໃນ HTML (ສຳຄັນທີ່ສຸດ)
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
